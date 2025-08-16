@@ -1,0 +1,15 @@
+ docker run --name scylla -d -p 9042:9042 -p 7000:7000  -e SCYLLA_AUTHENTICATOR=AllowAllAuthenticator scylladb/scylla
+
+CREATE TABLE IF NOT EXISTS dev_message.messages (
+    type text,
+    id uuid,
+    sender_id text,
+    recipient_id text,
+    content text,
+    created_at timestamp,
+    direction text,
+    PRIMARY KEY ((sender_id, recipient_id), created_at, id)
+) WITH CLUSTERING ORDER BY (created_at DESC, id ASC);
+
+CREATE KEYSPACE dev_message
+WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};

@@ -1,0 +1,261 @@
+- Create a signup screen  with the form to support following
+    - Signup will need the email, password, and Name
+    - user service: localhost:8002/api/v1/signup
+
+- Create a login screen with the form to support following
+    - email and password
+    - authd service running at localhost:8001/login, it will give the access token and refresh token ,save this in the browser local storage.
+    - the authd service also expose the refresh credential end point call and refresh the credential.
+
+- create the user landing page, will be having following things
+    - header with the title (Listener)
+        - button to logout calling the authd sevice at localhost:8001/logout -> user will land on the login screen created above. it will clear the access and refresh token there.
+        - Button to fetch the use detail, it will make rest call to the user service at the /me to fetch the user detail , it  will also open up in seprate webpage.
+        - the user detail web page will allow the user to update the user details
+
+
+
+- After signup the user must be redirected to the login screen
+- After login screen the user must be user landing page 
+
+on the user landing page it should display a form to create request having following fields, there are two type of forms one is for the normal request and other is for the medical request. The form shoudl be on the left side of the screen and on the right side of the screen there should be one chat section. The request form will make the post call to the request service running at the localhost:8003/api/v1. Also while making the request to the request-service it must pass the token otherwise it will through the error, if there is token invalidationn error then it should redirect the  user to login screen. Also there must be a section to see last 10 request the user has made. 
+
+the chat section is connected with the livedoc server running ta localhost:8004 using the websocket connection, the chat section must show the message user has sent or received 
+
+
+type Request struct {
+	ID          uuid.UUID  `json:"id"`
+	Topic       string     `json:"topic"`
+	CreditRate  int        `json:"creditRate"`
+	Problem     string     `json:"problem"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	UpdatedAt   time.Time  `json:"updatedAt"`
+	Status      string     `json:"status"`
+	RequesterID uuid.UUID  `json:"requesterId"`
+	CreatedBy   uuid.UUID  `json:"createdBy"`
+	UpdatedBy   uuid.UUID  `json:"updatedBy"`
+	ClaimedBy   *uuid.UUID `json:"claimedBy"`
+	Type        string     `json:"type"`
+}
+
+type MedicalRequest struct {
+	RequestID uuid.UUID `json:"requestId"`
+	Disease   string    `json:"disease"`
+	Symptoms  string    `json:"symptoms"`
+	Request   Request   `json:"request"`
+}
+
+
+- the user is not able to view profile because the access token is passed in the request.
+- the user is not able to make request to request to request-service, isnce the token is not getting passed.
+
+
+In the chat service can you please add authorization header with the appropriate access token of the user , like we have done for the user profile and user landing page
+
+Also for the chat there is 3 component,
+1.  in the user landing page the user will see the converstation list that ther user has with other user
+2. When the user click on one of ther converstation the user will see the chat history 
+3. along with that at the bottom of the chat history the user will see the input field and the send button
+
+For the sending message it is 
+the pay load will look like this 
+
+endpoint for this is  /ws
+request:
+{
+	"type": "chat",
+	"content": "Let s dance.",
+	"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+	"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2"
+}
+
+resoponse:
+{
+	"type": "chat",
+	"content": "Let s dance.",
+	"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+	"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2"
+}
+
+for the conversation list it is 
+{
+	"type": "conversations",
+	"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2"
+}
+
+response:
+{
+	"type": "conversations",
+	"messages": [
+		{
+			"type": "chat",
+			"id": "10f9400a-57e4-4dc0-ad72-8f57a118ae88",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "54400f84-128b-44f1-a977-a18f92199b92",
+			"content": "Let s dance.",
+			"created_at": "2025-06-21T12:40:59.979Z"
+		},
+		{
+			"type": "chat",
+			"id": "10f9400a-57e4-4dc0-ad72-8f57a118ae88",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "54400f84-128b-44f1-a977-a18f92199b92",
+			"content": "Let s dance.",
+			"created_at": "2025-06-21T12:40:59.979Z"
+		}
+	]
+}
+
+for the history: 
+query will be like this:
+{
+	"type": "history",
+	"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2"
+}
+web socketresponse will be like this : 
+{
+	"type": "history",
+	"messages": [
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		},
+		{
+			"type": "chat",
+			"id": "7002d40c-2de0-4000-bc6c-bc75bf3e1e32",
+			"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+			"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86",
+			"content": "Let s dance.",
+			"created_at": "2025-06-16T19:36:31.996Z"
+		}
+	],
+	"sender_id": "a75096b5-7b0e-4189-9451-7b3e10d7f5a2",
+	"recipient_id": "5bd700ca-317c-4e40-b6e3-04eb78f5be86"
+}
+
+
+

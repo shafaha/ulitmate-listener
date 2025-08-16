@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS medical_requests;
+DROP TABLE IF EXISTS requests;
+DROP EXTENSION IF EXISTS "uuid-ossp"; 

@@ -1,0 +1,28 @@
+redis:
+  host: "localhost"
+  port: 6379
+  password: "" # Set this in production
+  db: 0
+
+scylladb:
+  hosts:
+    - "localhost:9042"
+  keyspace: "dev_message"
+
+kafka:
+  brokers:
+    - "localhost:9092"
+  topic: "request-topic"
+  consumer_group: "livedoc-consumer-group"
+
+auth:
+  jwt_secret: "Make love right now." # Change this in production
+
+listener:
+  max_listeners: 10
+
+servers:
+  - id: "server2"
+    addr: "ws://server2:8080"
+  - id: "server3"
+    addr: "ws://server3:8080"
